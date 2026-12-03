@@ -22,6 +22,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
+                    cd "$GITHUB_WORKSPACE"
+          APK_FOUND=$(find . -name "app-debug.apk" | head -n 1)
+          echo "APK trovato in: $APK_FOUND"
+          cp "$APK_FOUND" DataBook-MOA.apk
+          gh release delete latest-apk --yes || true
+          gh release create latest-apk DataBook-MOA.apk --title "DataBook MOA Android APK" --notes "Versione aggiornata"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Compila APK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
