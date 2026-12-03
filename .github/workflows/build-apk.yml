@@ -20,11 +20,48 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
-      - name: Build APK
+      - name: Ripara Manifest e Compila APK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           PROJECT_DIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
-          echo "Cartella progetto: $PROJECT_DIR"
+          mkdir -p "$PROJECT_DIR/app/src/main/res/xml"
+          cat << 'EOF' > "$PROJECT_DIR/app/src/main/res/xml/file_paths.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+              <external-files-path name="pictures" path="Pictures" />
+          </paths>
+          EOF
+          cat << 'EOF' > "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-feature android:name="android.hardware.camera" android:required="false" />
+              <application
+                  android:allowBackup="true"
+                  android:label="DataBook MOA"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <provider
+                      android:name="androidx.core.content.FileProvider"
+                      android:authorities="${applicationId}.fileprovider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                      <meta-data
+                          android:name="android.support.FILE_PROVIDER_PATHS"
+                          android:resource="@xml/file_paths" />
+                  </provider>
+              </application>
+          </manifest>
+          EOF
           cd "$PROJECT_DIR"
           gradle assembleDebug --no-daemon
       - name: Upload APK
