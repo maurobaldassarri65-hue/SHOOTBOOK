@@ -27,8 +27,38 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          PROJECT_DIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
-          cd "$PROJECT_DIR"
+          PDIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
+          mkdir -p "$PDIR/app/src/main/res/xml"
+          python3 -c '
+          import os
+          p = os.environ["PDIR"]
+          open(p+"/app/src/main/res/xml/file_paths.xml","w").write(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+            "<paths><external-files-path name=\"pictures\" path=\"Pictures\" /></paths>\n"
+          )
+          m = (
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+            "<manifest xmlns:android=\"http://android.com\">\n"
+            "<uses-permission android:name=\"android.permission.CAMERA\" />\n"
+            "<uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n"
+            "<application android:allowBackup=\"true\" android:label=\"DataBook MOA\" "
+            "android:supportsRtl=\"true\" android:theme=\"@android:style/Theme.NoTitleBar\">\n"
+            "<activity android:name=\".MainActivity\" android:exported=\"true\" "
+            "android:configChanges=\"orientation|screenSize|keyboardHidden\">\n"
+            "<intent-filter>\n"
+            "<action android:name=\"android.intent.action.MAIN\" />\n"
+            "<category android:name=\"android.intent.category.LAUNCHER\" />\n"
+            "</intent-filter>\n</activity>\n"
+            "<provider android:name=\"androidx.core.content.FileProvider\" "
+            "android:authorities=\"${applicationId}.fileprovider\" "
+            "android:exported=\"false\" android:grantUriPermissions=\"true\">\n"
+            "<meta-data android:name=\"android.support.FILE_PROVIDER_PATHS\" "
+            "android:resource=\"@xml/file_paths\" />\n"
+            "</provider>\n</application>\n</manifest>\n"
+          )
+          open(p+"/app/src/main/AndroidManifest.xml","w").write(m)
+          ' PDIR="$PDIR"
+          cd "$PDIR"
           gradle assembleDebug --no-daemon
           cd "$GITHUB_WORKSPACE"
           APK_FOUND=$(find . -name "app-debug.apk" | head -n 1)
