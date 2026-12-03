@@ -29,7 +29,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           PDIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
           mkdir -p "$PDIR/app/src/main/res/xml"
-          python3 -c '
+          PDIR="$PDIR" python3 -c '
           import os
           p = os.environ["PDIR"]
           open(p+"/app/src/main/res/xml/file_paths.xml","w").write(
@@ -57,7 +57,7 @@ jobs:
             "</provider>\n</application>\n</manifest>\n"
           )
           open(p+"/app/src/main/AndroidManifest.xml","w").write(m)
-          ' PDIR="$PDIR"
+          '
           cd "$PDIR"
           gradle assembleDebug --no-daemon
           cd "$GITHUB_WORKSPACE"
