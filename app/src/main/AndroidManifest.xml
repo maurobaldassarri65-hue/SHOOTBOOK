@@ -36,3 +36,22 @@
 
     </application>
 </manifest>
+
+- name: Build APK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          PROJECT_DIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
+          mkdir -p "$PROJECT_DIR/app/src/main/res/xml"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<paths><external-files-path name="pictures" path="Pictures" /></paths>\n' > "$PROJECT_DIR/app/src/main/res/xml/file_paths.xml"
+          python3 -c '
+          p = "'"$PROJECT_DIR"'/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          if "CAMERA" not in s:
+              s = s.replace("<application", "<uses-permission android:name=\"android.permission.CAMERA\" />\n<application")
+          if "FileProvider" not in s:
+              prov = "<provider android:name=\"androidx.core.content.FileProvider\" android:authorities=\"${applicationId}.fileprovider\" android:exported=\"false\" android:grantUriPermissions=\"true\"><meta-data android:name=\"android.support.FILE_PROVIDER_PATHS\" android:resource=\"@xml/file_paths\" /></provider>\n</application>"
+              s = s.replace("</application>", prov)
+          open(p, "w").write(s)
+          '
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon
