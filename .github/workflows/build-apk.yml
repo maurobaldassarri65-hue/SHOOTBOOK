@@ -37,6 +37,7 @@ jobs:
           cat = "android." + "intent.category.LAUNCHER"
           prov = "androidx.core.content." + "FileProvider"
           meta = "android.support." + "FILE_PROVIDER_PATHS"
+          auth = "$" + "{applicationId}.fileprovider"
           open(p+"/app/src/main/res/xml/file_paths.xml","w").write(
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
             "<paths><external-files-path name=\"pictures\" path=\"Pictures\" /></paths>\n"
@@ -55,7 +56,7 @@ jobs:
             f"<category android:name=\"{cat}\" />\n"
             f"</intent-filter>\n</activity>\n"
             f"<provider android:name=\"{prov}\" "
-            f"android:authorities=\"${{applicationId}}.fileprovider\" "
+            f"android:authorities=\"{auth}\" "
             f"android:exported=\"false\" android:grantUriPermissions=\"true\">\n"
             f"<meta-data android:name=\"{meta}\" android:resource=\"@xml/file_paths\" />\n"
             f"</provider>\n</application>\n</manifest>\n"
