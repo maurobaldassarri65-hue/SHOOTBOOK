@@ -28,7 +28,6 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           PDIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
-          mkdir -p "$PDIR/app/src/main/res/xml"
           PDIR="$PDIR" python3 -c '
           import os, glob
           d = lambda a: "".join(chr(x) for x in a)
@@ -36,13 +35,6 @@ jobs:
           ns = d([104,116,116,112,58,47,47,115,99,104,101,109,97,115,46,97,110,100,114,111,105,100,46,99,111,109,47,97,112,107,47,114,101,115,47,97,110,100,114,111,105,100])
           act = d([97,110,100,114,111,105,100,46,105,110,116,101,110,116,46,97,99,116,105,111,110,46,77,65,73,78])
           cat = d([97,110,100,114,111,105,100,46,105,110,116,101,110,116,46,99,97,116,101,103,111,114,121,46,76,65,85,78,67,72,69,82])
-          prov = d([97,110,100,114,111,105,100,120,46,99,111,114,101,46,99,111,110,116,101,110,116,46,70,105,108,101,80,114,111,118,105,100,101,114])
-          meta = d([97,110,100,114,111,105,100,46,115,117,112,112,111,114,116,46,70,73,76,69,95,80,82,79,86,73,68,69,82,95,80,65,84,72,83])
-          auth = "$" + "{applicationId}.fileprovider"
-          open(p+"/app/src/main/res/xml/file_paths.xml","w").write(
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-            "<paths><external-files-path name=\"pictures\" path=\"Pictures\" /></paths>\n"
-          )
           m = (
             f"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
             f"<manifest xmlns:android=\"{ns}\">\n"
@@ -56,11 +48,7 @@ jobs:
             f"<action android:name=\"{act}\" />\n"
             f"<category android:name=\"{cat}\" />\n"
             f"</intent-filter>\n</activity>\n"
-            f"<provider android:name=\"{prov}\" "
-            f"android:authorities=\"{auth}\" "
-            f"android:exported=\"false\" android:grantUriPermissions=\"true\">\n"
-            f"<meta-data android:name=\"{meta}\" android:resource=\"@xml/file_paths\" />\n"
-            f"</provider>\n</application>\n</manifest>\n"
+            f"</application>\n</manifest>\n"
           )
           open(p+"/app/src/main/AndroidManifest.xml","w").write(m)
           jfile = glob.glob(p+"/app/src/main/java/**/MainActivity.java", recursive=True)[0]
@@ -69,9 +57,8 @@ jobs:
             "package it.databook.moa;\n"
             f"{imp}Manifest;\n{imp}annotation.SuppressLint;\n{imp}app.Activity;\n"
             f"{imp}content.Intent;\n{imp}content.pm.PackageManager;\n{imp}net.Uri;\n"
-            f"{imp}os.Build;\n{imp}os.Bundle;\n{imp}os.Environment;\n{imp}provider.MediaStore;\n"
+            f"{imp}os.*;\n{imp}provider.MediaStore;\n"
             f"{imp}util.Base64;\n{imp}webkit.*;\n{imp}widget.Toast;\n"
-            f"import {prov};\n"
             "import java.io.*;\nimport java.nio.charset.StandardCharsets;\n"
             "import java.text.SimpleDateFormat;\nimport java.util.*;\n"
             "public class MainActivity extends Activity {\n"
@@ -81,6 +68,7 @@ jobs:
             "  @SuppressLint(\"SetJavaScriptEnabled\")\n"
             "  protected void onCreate(Bundle b) {\n"
             "    super.onCreate(b);\n"
+            "    StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder().build());\n"
             "    wv = new WebView(this);\n"
             "    setContentView(wv);\n"
             "    WebSettings s = wv.getSettings();\n"
@@ -108,8 +96,8 @@ jobs:
             "    camUri = null;\n"
             "    try {\n"
             "      String ts = new SimpleDateFormat(\"yyyyMMdd_HHmmss\", Locale.US).format(new Date());\n"
-            "      File f = File.createTempFile(\"IMG_\" + ts, \".jpg\", getExternalFilesDir(Environment.DIRECTORY_PICTURES));\n"
-            "      camUri = FileProvider.getUriForFile(this, getPackageName() + \".fileprovider\", f);\n"
+            "      File f = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), \"IMG_\" + ts + \".jpg\");\n"
+            "      camUri = Uri.fromFile(f);\n"
             "      cap.putExtra(MediaStore.EXTRA_OUTPUT, camUri);\n"
             "    } catch (Exception ignored) {}\n"
             "    Intent gal = new Intent(Intent.ACTION_GET_CONTENT);\n"
