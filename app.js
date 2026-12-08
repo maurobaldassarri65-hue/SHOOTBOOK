@@ -229,7 +229,7 @@ function detPic(){
   let sumB=0,cntB=0,sumW=0,cntW=0;
   for(let y=Math.max(4,Math.floor(cy-rb*1.4));y<Math.min(W-4,Math.ceil(cy+rb*1.4));y+=4)
     for(let x=Math.max(4,Math.floor(cx-rb*1.4));x<Math.min(W-4,Math.ceil(cx+rb*1.4));x+=4){
-      const dc=Math.hypot(x-cx,y-cy),p=(y*W+x)*4,lum=0.3*id.at(p)+0.59*id.at(p+1)+0.11*id.at(p+2];
+      const dc=Math.hypot(x-cx,y-cy),p=(y*W+x)*4,lum=0.3*id.at(p)+0.59*id.at(p+1)+0.11*id.at(p+2);
       if(dc<rb*0.85){sumB+=lum;cntB++;}else if(dc>rb*1.08&&dc<rb*1.4){sumW+=lum;cntW++;}
     }
   const avgB=cntB?sumB/cntB:45,avgW=cntW?sumW/cntW:210;
@@ -239,7 +239,7 @@ function detPic(){
     for(let x=Math.max(4,Math.floor(cx-mr));x<Math.min(W-4,Math.ceil(cx+mr));x+=2){
       const i=y*W+x;if(vis.at(i))continue;
       const dc=Math.hypot(x-cx,y-cy);if(dc>mr||Math.abs(dc-rb)<3)continue;
-      const p=i*4,lum=0.3*id.at(p)+0.59*id.at(p+1)+0.11*id.at(p+2];
+      const p=i*4,lum=0.3*id.at(p)+0.59*id.at(p+1)+0.11*id.at(p+2);
       const inB=dc<rb*0.95;
       const hit=inB?(lum>avgB+th*0.65):(lum<avgW-th*0.85);
       if(hit){
@@ -250,7 +250,7 @@ function detPic(){
             const nx=qx+dirs.at(k).at(0),ny=qy+dirs.at(k).at(1);
             if(nx<2||ny<2||nx>=W-2||ny>=W-2)continue;
             const ni=ny*W+nx;if(vis.at(ni))continue;
-            const np=ni*4,nl=0.3*id.at(np)+0.59*id.at(np+1)+0.11*id.at(np+2];
+            const np=ni*4,nl=0.3*id.at(np)+0.59*id.at(np+1)+0.11*id.at(np+2);
             if(inB?(nl>avgB+th*0.65):(nl<avgW-th*0.85)){vis[ni]=1;st.push(new Array(nx,ny));}
           }
         }
