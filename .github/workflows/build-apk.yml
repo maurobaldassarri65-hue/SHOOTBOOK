@@ -28,6 +28,9 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           PDIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
+          mkdir -p "$PDIR/app/src/main/assets"
+          cp index.html "$PDIR/app/src/main/assets/index.html"
+          cp app.js "$PDIR/app/src/main/assets/app.js"
           PDIR="$PDIR" python3 -c '
           import os, glob
           d = lambda a: "".join(chr(x) for x in a)
@@ -144,13 +147,6 @@ jobs:
             "}\n"
           )
           open(jfile,"w").write(jcode)
-          for h in [p+"/app/src/main/assets/index.html", "index.html"]:
-            if os.path.exists(h):
-              txt = open(h, encoding="utf-8", errors="ignore").read()
-              txt = txt.replace("const dists =;", "const dists = new Array(10,15,20,25,30,35,40,45,50);")
-              if "loadTargetPhoto" not in txt and "photoControls" in txt:
-                txt = txt.replace("<div id=\"photoControls\"", "<input type=\"file\" accept=\"image/*\" onchange=\"loadTargetPhoto(event)\" style=\"margin-bottom:8px;\" />\n<div id=\"photoControls\"")
-              open(h, "w", encoding="utf-8").write(txt)
           '
           cd "$PDIR"
           gradle assembleDebug --no-daemon
