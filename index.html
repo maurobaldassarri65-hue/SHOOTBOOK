@@ -1,203 +1,242 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>DataBook MOA — 10m / 25m / 50m</title>
-  <style>
-    :root {
-      --bg: #0f172a; --card: #1e293b; --card2: #334155; --text: #f8fafc;
-      --muted: #94a3b8; --accent: #38bdf8; --accent2: #10b981;
-      --danger: #ef4444; --warn: #f59e0b; --border: #334155;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding-bottom: 76px;
-    }
-    header {
-      background: #020617; padding: 10px 14px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      position: sticky; top: 0; z-index: 30;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand img {
-      width: 34px; height: 34px; border-radius: 6px; object-fit: cover;
-      border: 1px solid var(--accent); display: none; background: #fff;
-    }
-    .brand-title { font-weight: 800; font-size: 15px; color: var(--accent); white-space: nowrap; }
-    .brand-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .container { max-width: 780px; margin: 0 auto; padding: 12px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 12px;
-    }
-    .card h3 { margin: 0 0 10px 0; font-size: 14px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    input, select, textarea {
-      width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 10px; font-size: 13px;
-    }
-    button {
-      background: var(--card2); color: var(--text); border: 1px solid #475569;
-      border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    }
-    button:active { transform: scale(0.98); }
-    button.primary { background: var(--accent); color: #020617; border-color: var(--accent); }
-    button.success { background: var(--accent2); color: #020617; border-color: var(--accent2); }
-    button.warn { background: var(--warn); color: #020617; border-color: var(--warn); }
-    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    button.active { background: var(--accent); color: #020617; border-color: var(--accent); }
-    .tab-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
-      background: #020617; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
-    }
-    .tab-btn {
-      background: transparent; border: none; border-radius: 0; color: var(--muted);
-      flex-direction: column; font-size: 11px; gap: 3px; padding: 6px 2px;
-    }
-    .tab-btn.active { background: transparent; color: var(--accent); }
-    .tab-btn span.ico { font-size: 18px; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .canvas-wrap {
-      position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 460px;
-      margin: 8px auto; border-radius: 12px; overflow: hidden;
-      border: 2px solid #475569; background: #f8fafc; touch-action: none;
-    }
-    canvas#targetCanvas { width: 100%; height: 100%; display: block; }
-    .stat-box {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 6px; text-align: center;
-    }
-    .stat-val { font-size: 15px; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 10px; color: var(--muted); }
-    .series-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px;
-    }
-    .serie-card {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px; font-size: 11px;
-    }
-    .serie-head {
-      display: flex; justify-content: space-between; font-weight: 700;
-      color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 3px; margin-bottom: 4px;
-    }
-    .shot-line { display: flex; justify-content: space-between; padding: 1px 0; font-variant-numeric: tabular-nums; }
-    .shot-x { color: var(--accent2); font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid var(--border); padding: 6px 5px; text-align: center; }
-    th { background: #0f172a; color: var(--accent); font-size: 11px; }
-    .modal {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.9); z-index: 60;
-      display: none; overflow-y: auto; padding: 12px;
-    }
-    .modal.open { display: block; }
-    .modal-box {
-      max-width: 540px; margin: 0 auto; background: var(--card);
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-    }
-    .arch-item {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-bottom: 8px;
-    }
-    @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      header, .tab-bar, .no-print { display: none !important; }
-      .card { border: 1px solid #999; background: #fff; color: #000; break-inside: avoid; }
-      .stat-box, .serie-card { background: #fff; border: 1px solid #bbb; color: #000; }
-      .stat-val, .serie-head { color: #000; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataBook MOA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#0f172a;
+color:#f8fafc;padding-bottom:74px}
+header{background:#020617;padding:10px 14px;
+border-bottom:1px solid #334155;display:flex;
+justify-content:space-between;align-items:center}
+.card{background:#1e293b;border:1px solid #334155;
+border-radius:12px;padding:12px;margin:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+input,select{width:100%;background:#0f172a;color:#fff;
+border:1px solid #475569;border-radius:8px;padding:8px}
+label{display:block;font-size:11px;color:#94a3b8}
+button{background:#334155;color:#fff;border:1px solid #475569;
+border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}
+button.act,button.pri{background:#38bdf8;color:#020617}
+button.ok{background:#10b981;color:#020617}
+button.wrn{background:#f59e0b;color:#020617}
+button.dng{background:#ef4444;color:#fff}
+.wrap{position:relative;width:100%;max-width:440px;
+aspect-ratio:1/1;margin:8px auto;border:2px solid #475569;
+border-radius:10px;overflow:hidden;background:#f8fafc;
+touch-action:none}
+canvas{width:100%;height:100%;display:block}
+.st{background:#0f172a;border:1px solid #334155;
+border-radius:8px;padding:6px;text-align:center}
+.sv{font-size:14px;font-weight:800;color:#38bdf8}
+.sl{font-size:10px;color:#94a3b8}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);
+gap:5px;margin-top:8px}
+.scard{background:#0f172a;border:1px solid #334155;
+border-radius:6px;padding:5px;font-size:11px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:62px;
+background:#020617;border-top:1px solid #334155;
+display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{background:none;border:none;color:#94a3b8;
+font-size:11px;display:flex;flex-direction:column;
+align-items:center;justify-content:center}
+.nav button.act{color:#38bdf8}
+.pg{display:none}.pg.act{display:block}
+.mod{position:fixed;inset:0;background:rgba(2,6,23,.94);
+z-index:50;display:none;overflow-y:auto;padding:10px}
+.mod.open{display:block}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #334155;padding:5px;text-align:center}
+</style>
 </head>
 <body>
-
 <header>
-  <div class="brand">
-    <img id="hdrLogo" alt="Logo" />
-    <div>
-      <div class="brand-title">DATABOOK MOA</div>
-      <div class="brand-sub" id="hdrSub">10m • 25m STD • 50m ISSF (50 Colpi)</div>
+  <div>
+    <strong style="color:#38bdf8">DATABOOK MOA</strong>
+    <div id="hSub" style="font-size:11px;color:#94a3b8">
+      10m • 25m STD • 50m ISSF
     </div>
   </div>
-  <div class="row no-print">
-    <button class="warn" onclick="openPhotoModal()">📷 Rileva da Foto</button>
-  </div>
+  <button class="wrn" onclick="openCam()">📷 Foto</button>
 </header>
-
-<div class="container">
-  <!-- PAGINA 1: BERSAGLIO -->
-  <div id="page-target" class="page active">
-    <div class="card">
-      <div class="grid3" style="margin-bottom:8px;">
-        <button id="dist-10" class="active" onclick="setDistance(10)">10 m (Visuale 25m)</button>
-        <button id="dist-25" onclick="setDistance(25)">25 m STD</button>
-        <button id="dist-50" onclick="setDistance(50)">50 m ISSF</button>
+<div id="pg-t" class="pg act">
+  <div class="card">
+    <div class="g3" style="margin-bottom:8px">
+      <button id="d10" onclick="setD(10)">10 m (25)</button>
+      <button id="d25" class="act" onclick="setD(25)">25 m STD</button>
+      <button id="d50" onclick="setD(50)">50 m ISSF</button>
+    </div>
+    <div class="g3" style="margin-bottom:8px">
+      <div><label>Click</label>
+        <select id="cVal" onchange="upd()">
+          <option value="0.25">1/4 MOA</option>
+          <option value="0.125">1/8 MOA</option>
+          <option value="0.5">1/2 MOA</option>
+        </select>
       </div>
-      <div class="grid3" style="margin-bottom:8px;">
-        <div>
-          <label>Valore 1 Click</label>
-          <select id="clickVal" onchange="recalc()">
-            <option value="0.25">1/4 MOA</option>
-            <option value="0.125">1/8 MOA</option>
-            <option value="0.5">1/2 MOA</option>
-          </select>
-        </div>
-        <div>
-          <label>Punteggio</label>
-          <button id="btnDecimal" style="width:100%" onclick="toggleDecimal()">Interi (10)</button>
-        </div>
-        <div>
-          <label>Modalità Tocco</label>
-          <button id="btnPan" style="width:100%" onclick="togglePan()">🎯 Segna Colpo</button>
-        </div>
+      <div><label>Punti</label>
+        <button id="bDec" style="width:100%" onclick="togDec()">
+          Interi
+        </button>
       </div>
-
-      <div class="row no-print" style="justify-content:space-between; margin-bottom:4px;">
-        <div class="row">
-          <button onclick="changeZoom(-0.5)">➖ Zoom</button>
-          <button onclick="changeZoom(0.5)">➕ Zoom</button>
-          <button onclick="resetZoom()">Reset (<span id="zoomLbl">1.0x</span>)</button>
-        </div>
-        <div class="row">
-          <button onclick="undoShot()">↩️ Annulla</button>
-          <button class="danger" onclick="clearShots()">🗑️ Azzera</button>
-        </div>
-      </div>
-
-      <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="targetCanvas" width="800" height="800"></canvas>
-      </div>
-
-      <div class="grid4" style="margin-top:8px;">
-        <div class="stat-box"><div class="stat-val" id="stScore">0 / 500</div><div class="stat-lbl">Totale (<span id="stCount">0</span>/50)</div></div>
-        <div class="stat-box"><div class="stat-val" id="stX">0</div><div class="stat-lbl">Mouches (X)</div></div>
-        <div class="stat-box"><div class="stat-val" id="stGroup">0.00 MOA</div><div class="stat-lbl">Rosata Max</div></div>
-        <div class="stat-box"><div class="stat-val" id="stClicks">0 / 0</div><div class="stat-lbl">Click Alzo / Der.</div></div>
-      </div>
-      <div id="mpiHint" style="font-size:11px; color:var(--muted); text-align:center; margin-top:6px;">
-        Tocca il bersaglio per registrare fino a 50 colpi (10 serie × 5).
+      <div><label>Tocco</label>
+        <button id="bPan" style="width:100%" onclick="togPan()">
+          🎯 Colpo
+        </button>
       </div>
     </div>
-
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-        <h3 style="margin:0;">Registro 50 Colpi (10 Serie × 5)</h3>
-        <div class="row no-print">
-          <button class="success" onclick="saveCurrentSession()">💾 Salva Sessione</button>
-          <button class="primary" onclick="exportSessionJSON(buildCurrentSessionObj())">📤 JSON</button>
-          <button onclick="exportSessionPNG(buildCurrentSessionObj())">🖼️ PNG</button>
-          <button onclick="window.print()">🖨️ A4</button>
-        </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button onclick="zChg(-0.5)">➖</button>
+        <button onclick="zChg(0.5)">➕</button>
+        <button onclick="zRst()">Reset (<span id="zL">1.0x</span>)</button>
       </div>
-      <div class="grid2" style="margin-bottom:8px;">
-        <div><label>Note Sessione / Vento / Luce</label><input id="sessNote" placeholder="Es. 22°C, vento leggero da ore 3, lotto #12" /></div>
-        <div><label>Munizione / Ricarica usata</label><input id="sessAmmo" placeholder="Es. SK Standard Plus .22 LR" /></div>
+      <div class="row">
+        <button onclick="undo()">↩️</button>
+        <button class="dng" onclick="clr()">🗑️</button>
+      </div>
+    </div>
+    <div class="wrap"><canvas id="cv" width="800" height="800"></canvas></div>
+    <div class="g4">
+      <div class="st"><div class="sv" id="sTot">0/500</div>
+        <div class="sl">Tot (<span id="sCnt">0</span>/50)</div></div>
+      <div class="st"><div class="sv" id="sX">0</div>
+        <div class="sl">Mouche X</div></div>
+      <div class="st"><div class="sv" id="sGrp">0.00</div>
+        <div class="sl">Rosata MOA</div></div>
+      <div class="st"><div class="sv" id="sClk">0 / 0</div>
+        <div class="sl">Alzo/Der</div></div>
+    </div>
+    <div id="mpi" style="font-size:11px;color:#94a3b8;
+      text-align:center;margin-top:6px">
+      Tocca il bersaglio per segnare fino a 50 colpi.
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <strong style="color:#38bdf8;font-size:13px">50 COLPI (10×5)</strong>
+      <div class="row">
+        <button class="ok" onclick="saveS()">💾</button>
+        <button class="pri" onclick="expJ(curS())">JSON</button>
+        <button onclick="expC(curS())">CSV</button>
+        <button onclick="expP(curS())">PNG</button>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:6px">
+      <input id="sAmmo" placeholder="Munizione" />
+      <input id="sNote" placeholder="Note / Vento" />
+    </div>
+    <div id="serBox" class="sgrid"></div>
+  </div>
+</div>
+<div id="pg-d" class="pg">
+  <div class="card"><strong style="color:#38bdf8">CALCOLO MOA</strong>
+    <div class="g3" style="margin-top:8px">
+      <div><label>Dist (m)</label>
+        <input type="number" id="cD" value="25" oninput="cTool()"></div>
+      <div><label>Scost (mm)</label>
+        <input type="number" id="cM" value="15" oninput="cTool()"></div>
+      <div><label>Click</label>
+        <select id="cS" onchange="cTool()">
+          <option value="0.25">1/4</option>
+          <option value="0.125">1/8</option>
+          <option value="0.5">1/2</option>
+        </select>
+      </div>
+    </div>
+    <div id="cOut" style="margin-top:8px;color:#10b981;font-weight:700"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <strong style="color:#38bdf8">TABELLA DOPE</strong>
+      <button class="ok" onclick="svDope()">💾 Salva</button>
+    </div>
+    <table>
+      <thead><tr><th>m</th><th>MOA</th><th>Clk</th><th>Der</th><th>Note</th></tr></thead>
+      <tbody id="dBody"></tbody>
+    </table>
+  </div>
+</div>
+<div id="pg-p" class="pg">
+  <div class="card"><strong style="color:#38bdf8">PROFILO & ARMA</strong>
+    <div class="g2" style="margin-top:8px">
+      <div><label>Tiratore</label><input id="pN"></div>
+      <div><label>TSN / Club</label><input id="pC"></div>
+      <div><label>Arma</label><input id="pG"></div>
+      <div><label>Ottica / Zero</label><input id="pO"></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <span>Colpi: <strong id="rCnt" style="color:#38bdf8">0</strong></span>
+      <div class="row">
+        <button onclick="addR(50)">+50</button>
+        <button class="wrn" onclick="rstCln()">🧹 Pulizia</button>
+      </div>
+    </div>
+    <div id="clnL" style="font-size:11px;color:#94a3b8;margin-top:4px"></div>
+    <button class="ok" style="width:100%;margin-top:10px" onclick="svProf()">
+      💾 Salva Profilo
+    </button>
+  </div>
+</div>
+<div id="pg-a" class="pg">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <strong style="color:#38bdf8">ARCHIVIO</strong>
+      <div class="row">
+        <button class="pri" onclick="expAll()">Backup</button>
+        <button onclick="document.getElementById('impF').click()">Importa</button>
+        <input type="file" id="impF" accept=".json" style="display:none"
+          onchange="impAll(event)">
+      </div>
+    </div>
+    <div id="aList"></div>
+  </div>
+</div>
+<div id="camMod" class="mod"><div class="card">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <strong style="color:#f59e0b">📷 RILEVA DA FOTO</strong>
+    <button class="dng" onclick="closeCam()">✕</button>
+  </div>
+  <input type="file" accept="image/*" onchange="ldPic(event)">
+  <div id="camCtl" style="display:none;margin-top:8px">
+    <div class="g3">
+      <div><label>Centro X</label>
+        <input type="range" id="rx" min="10" max="90" value="50" oninput="drPic()"></div>
+      <div><label>Centro Y</label>
+        <input type="range" id="ry" min="10" max="90" value="50" oninput="drPic()"></div>
+      <div><label>Raggio Nero</label>
+        <input type="range" id="rr" min="10" max="48" value="32" oninput="drPic()"></div>
+    </div>
+    <div class="g2" style="margin:6px 0">
+      <div><label>Sensibilità</label>
+        <input type="range" id="rth" min="20" max="180" value="85"></div>
+      <button class="wrn" onclick="detPic()">🔍 Rileva Fori</button>
+    </div>
+    <div class="wrap" style="max-width:360px">
+      <canvas id="pcv" width="600" height="600"></canvas>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <span>Punti: <strong id="pCnt">0</strong></span>
+      <div class="row">
+        <button onclick="pH=[];drPic()">Pulisci</button>
+        <button class="ok" onclick="appPic()">✅ Importa</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div id="vMod" class="mod"><div class="card">
+  <div class="row" style="justify-content:space-between;margin-bottom:6px">
+    <strong id="vTit" style="color:#38bdf8">Anteprima</strong>
+    <button class="dng" onclick="document.getElementById('vMod').classList.remove('open')">✕</button>
+  </div>
+  <div class="wrap" style="max-width:360px">
+    <canvas id="vcv" width="600" height="600"></canvas>
+  </div>
+  <div id="vInf" style="font-size:12px;margin:6px 0"></div>
+</div></div>
+<nav class="nav">
