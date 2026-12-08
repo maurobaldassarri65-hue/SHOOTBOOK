@@ -1,11 +1,10 @@
-```javascript
 const TGT={
   p25:{n:"Pistola 25m / C10",defD:25,bk:200,t10:50,st:25,xm:25,gm:2,vw:360,cal:5.6,minR:4},
   c10:{n:"Carabina 10m ISSF",defD:10,bk:30.5,t10:0.5,st:2.5,xm:0.5,gm:1,vw:48,cal:4.5,minR:1},
   p10:{n:"Pistola 10m ISSF",defD:10,bk:59.5,t10:11.5,st:8,xm:5,gm:2,vw:165,cal:4.5,minR:1},
   c50:{n:"Carabina 50m ISSF",defD:50,bk:112.4,t10:10.4,st:8,xm:5,gm:1,vw:165,cal:5.6,minR:1}
 };
-let tKey="p25",dec=false,pan=false,zm=1,px=0,py=0,shots=[];
+let tKey="p25",dec=false,pan=false,zm=1,px=0,py=0,shots=new Array();
 let arch=JSON.parse(localStorage.getItem("db_a")||"[]");
 let prof=JSON.parse(localStorage.getItem("db_p")||"{}");
 let dope=JSON.parse(localStorage.getItem("db_d")||"{}");
@@ -115,7 +114,7 @@ function upd(){
     for(let i=0;i<5;i++){
       const idx=s*5+i;
       if(idx<shots.length){
-        const r=scr(shots[idx],tKey,dec);tot+=r.v;ss+=r.v;if(r.x)xc++;
+        const r=scr(shots.at(idx),tKey,dec);tot+=r.v;ss+=r.v;if(r.x)xc++;
         h+='<div style="display:flex;justify-content:space-between"><span>#'+(idx+1)+'</span><span style="color:'+(r.x?'#10b981':'#fff')+'">'+r.t+'</span></div>';
       }else{
         h+='<div style="display:flex;justify-content:space-between;color:#475569"><span>#'+(idx+1)+'</span><span>-</span></div>';
@@ -129,7 +128,7 @@ function upd(){
   let mm=0;
   for(let i=0;i<shots.length;i++)
     for(let j=i+1;j<shots.length;j++)
-      mm=Math.max(mm,Math.hypot(shots[i].x-shots[j].x,shots[i].y-shots[j].y));
+      mm=Math.max(mm,Math.hypot(shots.at(i).x-shots.at(j).x,shots.at(i).y-shots.at(j).y));
   const om=moaMm(d);
   document.getElementById("sGrp").textContent=(mm/om).toFixed(2);
   if(shots.length){
@@ -161,8 +160,8 @@ function upd(){
   });
 })();
 function undo(){shots.pop();upd();}
-function clr(){if(confirm("Azzerare?")){shots=[];upd();}}
-function curS(){return{id:Date.now(),dt:new Date().toLocaleString("it-IT"),tk:tKey,d:getD(),dec,tot:document.getElementById("sTot").textContent,xc:document.getElementById("sX").textContent,grp:document.getElementById("sGrp").textContent,ammo:document.getElementById("sAmmo").value,note:document.getElementById("sNote").value,shots:[...shots]};}
+function clr(){if(confirm("Azzerare?")){shots=new Array();upd();}}
+function curS(){return{id:Date.now(),dt:new Date().toLocaleString("it-IT"),tk:tKey,d:getD(),dec,tot:document.getElementById("sTot").textContent,xc:document.getElementById("sX").textContent,grp:document.getElementById("sGrp").textContent,ammo:document.getElementById("sAmmo").value,note:document.getElementById("sNote").value,shots:Array.from(shots)};}
 function saveS(){if(!shots.length)return;arch.unshift(curS());localStorage.setItem("db_a",JSON.stringify(arch));addR(shots.length,true);alert("Sessione salvata!");}
 function dl(fn,cnt,b64=false){
   if(window.AndroidBridge){
@@ -170,7 +169,7 @@ function dl(fn,cnt,b64=false){
     if(!b64&&window.AndroidBridge.saveFile){window.AndroidBridge.saveFile(fn,cnt);return;}
   }
   const a=document.createElement("a");
-  a.href=b64?cnt:URL.createObjectURL(new Blob([cnt],{type:"text/plain"}));
+  a.href=b64?cnt:URL.createObjectURL(new Blob(new Array(cnt),{type:"text/plain"}));
   a.download=fn;a.click();
 }
 function expJ(s){dl("Sessione_"+s.d+"m_"+s.id+".json",JSON.stringify(s,null,2));}
@@ -188,13 +187,13 @@ function expP(s){
   const t=document.createElement("canvas");t.width=720;t.height=720;drw(t,s.tk||"p25",s.d,s.shots,1,0,0);ctx.drawImage(t,40,90);
   dl("Scheda_"+s.d+"m_"+s.id+".png",o.toDataURL("image/png"),true);
 }
-let pImg=null,pH=[];
+let pImg=null,pH=new Array();
 function openCam(){document.getElementById("camMod").classList.add("open");}
 function closeCam(){document.getElementById("camMod").classList.remove("open");}
 function ldPic(e){
   const f=e.target.files.at(0);if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{const im=new Image();im.onload=()=>{pImg=im;pH=[];document.getElementById("camCtl").style.display="block";drPic();};im.src=ev.target.result;};
+  r.onload=ev=>{const im=new Image();im.onload=()=>{pImg=im;pH=new Array();document.getElementById("camCtl").style.display="block";drPic();};im.src=ev.target.result;};
   r.readAsDataURL(f);
 }
 function drPic(){
@@ -230,27 +229,29 @@ function detPic(){
   let sumB=0,cntB=0,sumW=0,cntW=0;
   for(let y=Math.max(4,Math.floor(cy-rb*1.4));y<Math.min(W-4,Math.ceil(cy+rb*1.4));y+=4)
     for(let x=Math.max(4,Math.floor(cx-rb*1.4));x<Math.min(W-4,Math.ceil(cx+rb*1.4));x+=4){
-      const dc=Math.hypot(x-cx,y-cy),p=(y*W+x)*4,lum=0.3*id[p]+0.59*id[p+1]+0.11*id[p+2];
+      const dc=Math.hypot(x-cx,y-cy),p=(y*W+x)*4,lum=0.3*id.at(p)+0.59*id.at(p+1)+0.11*id.at(p+2];
       if(dc<rb*0.85){sumB+=lum;cntB++;}else if(dc>rb*1.08&&dc<rb*1.4){sumW+=lum;cntW++;}
     }
   const avgB=cntB?sumB/cntB:45,avgW=cntW?sumW/cntW:210;
-  const vis=new Uint8Array(W*W),fd=[],mr=rb*1.45;
+  const vis=new Uint8Array(W*W),fd=new Array(),mr=rb*1.45;
+  const dirs=new Array(new Array(2,0),new Array(-2,0),new Array(0,2),new Array(0,-2));
   for(let y=Math.max(4,Math.floor(cy-mr));y<Math.min(W-4,Math.ceil(cy+mr));y+=2)
     for(let x=Math.max(4,Math.floor(cx-mr));x<Math.min(W-4,Math.ceil(cx+mr));x+=2){
-      const i=y*W+x;if(vis[i])continue;
+      const i=y*W+x;if(vis.at(i))continue;
       const dc=Math.hypot(x-cx,y-cy);if(dc>mr||Math.abs(dc-rb)<3)continue;
-      const p=i*4,lum=0.3*id[p]+0.59*id[p+1]+0.11*id[p+2];
+      const p=i*4,lum=0.3*id.at(p)+0.59*id.at(p+1)+0.11*id.at(p+2];
       const inB=dc<rb*0.95;
       const hit=inB?(lum>avgB+th*0.65):(lum<avgW-th*0.85);
       if(hit){
-        let sx=0,sy=0,cn=0,st=[[x,y]];vis[i]=1;
+        let sx=0,sy=0,cn=0,st=new Array(new Array(x,y));vis[i]=1;
         while(st.length&&cn<350){
-          const[qx,qy]=st.pop();sx+=qx;sy+=qy;cn++;
-          for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]]){
-            const nx=qx+dx,ny=qy+dy;if(nx<2||ny<2||nx>=W-2||ny>=W-2)continue;
-            const ni=ny*W+nx;if(vis[ni])continue;
-            const np=ni*4,nl=0.3*id[np]+0.59*id[np+1]+0.11*id[np+2];
-            if(inB?(nl>avgB+th*0.65):(nl<avgW-th*0.85)){vis[ni]=1;st.push([nx,ny]);}
+          const pt=st.pop(),qx=pt.at(0),qy=pt.at(1);sx+=qx;sy+=qy;cn++;
+          for(let k=0;k<4;k++){
+            const nx=qx+dirs.at(k).at(0),ny=qy+dirs.at(k).at(1);
+            if(nx<2||ny<2||nx>=W-2||ny>=W-2)continue;
+            const ni=ny*W+nx;if(vis.at(ni))continue;
+            const np=ni*4,nl=0.3*id.at(np)+0.59*id.at(np+1)+0.11*id.at(np+2];
+            if(inB?(nl>avgB+th*0.65):(nl<avgW-th*0.85)){vis[ni]=1;st.push(new Array(nx,ny));}
           }
         }
         if(cn>=4&&cn<=250)fd.push({nx:(sx/cn)/W,ny:(sy/cn)/W});
@@ -270,7 +271,7 @@ function cTool(){
 }
 function rDope(){
   const tb=document.getElementById("dBody");tb.innerHTML="";
-  [10,15,20,25,30,35,40,45,50].forEach(d=>{
+  new Array(10,15,20,25,30,35,40,45,50).forEach(d=>{
     const r=dope[d]||{m:"",c:"",w:"",n:""};
     const tr=document.createElement("tr");
     tr.innerHTML="<td><b>"+d+"m</b></td><td><input data-d='"+d+"' data-k='m' value='"+r.m+"'></td><td><input data-d='"+d+"' data-k='c' value='"+r.c+"'></td><td><input data-d='"+d+"' data-k='w' value='"+r.w+"'></td><td><input data-d='"+d+"' data-k='n' value='"+r.n+"'></td>";
@@ -303,11 +304,11 @@ function rArch(){
     const sp=TGT[s.tk||"p25"];
     const div=document.createElement("div");
     div.style.cssText="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:8px";
-    div.innerHTML="<div class='row' style='justify-content:space-between'><strong>"+sp.n+" ("+s.d+"m) - "+s.tot+"</strong><span style='font-size:11px;color:#94a3b8'>"+s.dt+"</span></div><div class='row' style='margin-top:6px'><button class='pri' onclick='vwS("+i+")'>Vedi</button><button onclick='expJ(arch["+i+"])'>JSON</button><button onclick='expC(arch["+i+"])'>CSV</button><button class='ok' onclick='expP(arch["+i+"])'>PNG</button><button class='dng' onclick='delA("+i+")'>Elimina</button></div>";
+    div.innerHTML="<div class='row' style='justify-content:space-between'><strong>"+sp.n+" ("+s.d+"m) - "+s.tot+"</strong><span style='font-size:11px;color:#94a3b8'>"+s.dt+"</span></div><div class='row' style='margin-top:6px'><button class='pri' onclick='vwS("+i+")'>Vedi</button><button onclick='expJ(arch.at("+i+"))'>JSON</button><button onclick='expC(arch.at("+i+"))'>CSV</button><button class='ok' onclick='expP(arch.at("+i+"))'>PNG</button><button class='dng' onclick='delA("+i+")'>Elimina</button></div>";
     l.appendChild(div);
   });
 }
-function vwS(i){const s=arch[i],sp=TGT[s.tk||"p25"];document.getElementById("vTit").textContent=sp.n+" ("+s.tot+")";document.getElementById("vInf").textContent="Data: "+s.dt+" | Colpi: "+s.shots.length;drw(document.getElementById("vcv"),s.tk||"p25",s.d,s.shots,1,0,0);document.getElementById("vMod").classList.add("open");}
+function vwS(i){const s=arch.at(i),sp=TGT[s.tk||"p25"];document.getElementById("vTit").textContent=sp.n+" ("+s.tot+")";document.getElementById("vInf").textContent="Data: "+s.dt+" | Colpi: "+s.shots.length;drw(document.getElementById("vcv"),s.tk||"p25",s.d,s.shots,1,0,0);document.getElementById("vMod").classList.add("open");}
 function delA(i){if(confirm("Eliminare?")){arch.splice(i,1);localStorage.setItem("db_a",JSON.stringify(arch));rArch();}}
 function expAll(){dl("DataBook_Backup_"+Date.now()+".json",JSON.stringify({prof,dope,arch},null,2));}
 function impAll(e){
