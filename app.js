@@ -191,7 +191,7 @@ let pImg=null,pH=new Array();
 function openCam(){document.getElementById("camMod").classList.add("open");}
 function closeCam(){document.getElementById("camMod").classList.remove("open");}
 function ldPic(e){
-  const f=e.target.files.at(0);if(!f)return;
+  const f=e.target.files.item(0);if(!f)return;
   const r=new FileReader();
   r.onload=ev=>{const im=new Image();im.onload=()=>{pImg=im;pH=new Array();document.getElementById("camCtl").style.display="block";drPic();};im.src=ev.target.result;};
   r.readAsDataURL(f);
@@ -312,7 +312,7 @@ function vwS(i){const s=arch.at(i),sp=TGT[s.tk||"p25"];document.getElementById("
 function delA(i){if(confirm("Eliminare?")){arch.splice(i,1);localStorage.setItem("db_a",JSON.stringify(arch));rArch();}}
 function expAll(){dl("DataBook_Backup_"+Date.now()+".json",JSON.stringify({prof,dope,arch},null,2));}
 function impAll(e){
-  const f=e.target.files.at(0);if(!f)return;
+  const f=e.target.files.item(0);if(!f)return;
   const r=new FileReader();
   r.onload=function(ev){
     try{
