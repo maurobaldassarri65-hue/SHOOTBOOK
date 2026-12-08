@@ -37,18 +37,30 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid 
 </head>
 <body>
 <header>
-  <div><strong style="color:#38bdf8">DATABOOK MOA</strong><div id="hSub" style="font-size:11px;color:#94a3b8">10m - 25m STD - 50m ISSF</div></div>
+  <div><strong style="color:#38bdf8">DATABOOK MOA</strong><div id="hSub" style="font-size:11px;color:#94a3b8">ISSF 10m - 25m - 50m</div></div>
   <button class="wrn" onclick="openCam()">Rileva da Foto</button>
 </header>
 <div id="pg-t" class="pg act">
   <div class="card">
-    <div class="g3" style="margin-bottom:8px">
-      <button id="d10" onclick="setD(10)">10 m (25)</button>
-      <button id="d25" class="act" onclick="setD(25)">25 m STD</button>
-      <button id="d50" onclick="setD(50)">50 m ISSF</button>
+    <div class="g2" style="margin-bottom:8px">
+      <div><label>Tipo Bersaglio</label>
+        <select id="tType" onchange="chgTgt()">
+          <option value="p25">Pistola 25m / C10 (10m-25m)</option>
+          <option value="c10">Carabina 10m ISSF</option>
+          <option value="p10">Pistola 10m ISSF</option>
+          <option value="c50">Carabina 50m ISSF</option>
+        </select>
+      </div>
+      <div><label>Distanza Tiro (m)</label>
+        <select id="tDist" onchange="upd()">
+          <option value="10">10 metri</option>
+          <option value="25" selected>25 metri</option>
+          <option value="50">50 metri</option>
+        </select>
+      </div>
     </div>
     <div class="g3" style="margin-bottom:8px">
-      <div><label>Click</label><select id="cVal" onchange="upd()"><option value="0.25">1/4 MOA</option><option value="0.125">1/8 MOA</option><option value="0.5">1/2 MOA</option></select></div>
+      <div><label>Click Ottica</label><select id="cVal" onchange="upd()"><option value="0.25">1/4 MOA</option><option value="0.125">1/8 MOA</option><option value="0.5">1/2 MOA</option></select></div>
       <div><label>Punti</label><button id="bDec" style="width:100%" onclick="togDec()">Interi</button></div>
       <div><label>Tocco</label><button id="bPan" style="width:100%" onclick="togPan()">Colpo</button></div>
     </div>
@@ -129,33 +141,23 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid 
   <div class="row" style="justify-content:space-between;margin-bottom:8px"><strong style="color:#f59e0b">RILEVA DA FOTO</strong><button class="dng" onclick="closeCam()">X</button></div>
   <input type="file" accept="image/*" onchange="ldPic(event)">
   <div id="camCtl" style="display:none;margin-top:8px">
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">1. Centra il cerchio giallo sul bordo del NERO. 2. Premi Rileva Fori (oppure tocca la foto per aggiungere/togliere fori).</div>
     <div class="g3">
-      <div><label>Centro X</label><input type="range" id="rx" min="10" max="90" value="50" oninput="drPic()"></div>
-      <div><label>Centro Y</label><input type="range" id="ry" min="10" max="90" value="50" oninput="drPic()"></div>
-      <div><label>Raggio Nero</label><input type="range" id="rr" min="10" max="48" value="32" oninput="drPic()"></div>
+      <div><label>Centro X</label><input type="range" id="rx" min="15" max="85" value="50" oninput="drPic()"></div>
+      <div><label>Centro Y</label><input type="range" id="ry" min="15" max="85" value="50" oninput="drPic()"></div>
+      <div><label>Raggio Nero</label><input type="range" id="rr" min="8" max="46" value="30" oninput="drPic()"></div>
     </div>
     <div class="g2" style="margin:6px 0">
-      <div><label>Sensibilita</label><input type="range" id="rth" min="20" max="180" value="85"></div>
+      <div><label>Contrasto Fori</label><input type="range" id="rth" min="25" max="170" value="75"></div>
       <button class="wrn" onclick="detPic()">Rileva Fori</button>
     </div>
     <div class="wrap" style="max-width:360px"><canvas id="pcv" width="600" height="600"></canvas></div>
     <div class="row" style="justify-content:space-between">
-      <span>Punti: <strong id="pCnt">0</strong></span>
-      <div class="row"><button onclick="pH=[];drPic()">Pulisci</button><button class="ok" onclick="appPic()">Importa</button></div>
+      <span>Fori rilevati: <strong id="pCnt">0</strong></span>
+      <div class="row"><button onclick="pH=[];drPic()">Pulisci</button><button class="ok" onclick="appPic()">Importa Colpi</button></div>
     </div>
   </div>
 </div></div>
 <div id="vMod" class="mod"><div class="card">
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><strong id="vTit" style="color:#38bdf8">Anteprima</strong><button class="dng" onclick="document.getElementById('vMod').classList.remove('open')">X</button></div>
   <div class="wrap" style="max-width:360px"><canvas id="vcv" width="600" height="600"></canvas></div>
-  <div id="vInf" style="font-size:12px;margin:6px 0"></div>
-</div></div>
-<nav class="nav">
-  <button id="nt" class="act" onclick="tab('t')">Bersaglio</button>
-  <button id="nd" onclick="tab('d')">DOPE</button>
-  <button id="np" onclick="tab('p')">Profilo</button>
-  <button id="na" onclick="tab('a')">Archivio</button>
-</nav>
-<script src="app.js"></script>
-</body>
-</html>
