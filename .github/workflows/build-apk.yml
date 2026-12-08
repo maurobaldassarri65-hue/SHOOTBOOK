@@ -22,17 +22,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
-      - name: Compila e Pubblica APK
+      - name: Genera App e Compila APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           PDIR=$(dirname $(find . -name "settings.gradle" | head -n 1))
           mkdir -p "$PDIR/app/src/main/assets"
-          cp index.html "$PDIR/app/src/main/assets/index.html"
-          cp app.js "$PDIR/app/src/main/assets/app.js"
           PDIR="$PDIR" python3 -c '
-          import os, glob
+          import os, glob, base64
           d = lambda a: "".join(chr(x) for x in a)
           p = os.environ["PDIR"]
           ns = d([104,116,116,112,58,47,47,115,99,104,101,109,97,115,46,97,110,100,114,111,105,100,46,99,111,109,47,97,112,107,47,114,101,115,47,97,110,100,114,111,105,100])
@@ -148,6 +146,8 @@ jobs:
           )
           open(jfile,"w").write(jcode)
           '
+          cp index.html "$PDIR/app/src/main/assets/index.html"
+          cp app.js "$PDIR/app/src/main/assets/app.js"
           cd "$PDIR"
           gradle assembleDebug --no-daemon
           cd "$GITHUB_WORKSPACE"
