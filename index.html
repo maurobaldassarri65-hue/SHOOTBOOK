@@ -6,63 +6,39 @@
 <title>DataBook MOA</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:sans-serif;background:#0f172a;
-color:#f8fafc;padding-bottom:74px}
-header{background:#020617;padding:10px 14px;
-border-bottom:1px solid #334155;display:flex;
-justify-content:space-between;align-items:center}
-.card{background:#1e293b;border:1px solid #334155;
-border-radius:12px;padding:12px;margin:10px}
+body{margin:0;font-family:sans-serif;background:#0f172a;color:#f8fafc;padding-bottom:74px}
+header{background:#020617;padding:10px 14px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin:10px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-input,select{width:100%;background:#0f172a;color:#fff;
-border:1px solid #475569;border-radius:8px;padding:8px}
-label{display:block;font-size:11px;color:#94a3b8}
-button{background:#334155;color:#fff;border:1px solid #475569;
-border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}
+input,select{width:100%;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:8px;padding:8px}
+label{display:block;font-size:11px;color:#94a3b8;margin-bottom:2px}
+button{background:#334155;color:#fff;border:1px solid #475569;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
 button.act,button.pri{background:#38bdf8;color:#020617}
 button.ok{background:#10b981;color:#020617}
 button.wrn{background:#f59e0b;color:#020617}
 button.dng{background:#ef4444;color:#fff}
-.wrap{position:relative;width:100%;max-width:440px;
-aspect-ratio:1/1;margin:8px auto;border:2px solid #475569;
-border-radius:10px;overflow:hidden;background:#f8fafc;
-touch-action:none}
+.wrap{position:relative;width:100%;max-width:440px;aspect-ratio:1/1;margin:8px auto;border:2px solid #475569;border-radius:10px;overflow:hidden;background:#f8fafc;touch-action:none}
 canvas{width:100%;height:100%;display:block}
-.st{background:#0f172a;border:1px solid #334155;
-border-radius:8px;padding:6px;text-align:center}
-.sv{font-size:14px;font-weight:800;color:#38bdf8}
-.sl{font-size:10px;color:#94a3b8}
-.sgrid{display:grid;grid-template-columns:repeat(5,1fr);
-gap:5px;margin-top:8px}
-.scard{background:#0f172a;border:1px solid #334155;
-border-radius:6px;padding:5px;font-size:11px}
-.nav{position:fixed;bottom:0;left:0;right:0;height:62px;
-background:#020617;border-top:1px solid #334155;
-display:grid;grid-template-columns:repeat(4,1fr)}
-.nav button{background:none;border:none;color:#94a3b8;
-font-size:11px;display:flex;flex-direction:column;
-align-items:center;justify-content:center}
+.st{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px;text-align:center}
+.sv{font-size:14px;font-weight:800;color:#38bdf8}.sl{font-size:10px;color:#94a3b8}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.scard{background:#0f172a;border:1px solid #334155;border-radius:6px;padding:5px;font-size:11px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#020617;border-top:1px solid #334155;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{background:none;border:none;color:#94a3b8;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .nav button.act{color:#38bdf8}
 .pg{display:none}.pg.act{display:block}
-.mod{position:fixed;inset:0;background:rgba(2,6,23,.94);
-z-index:50;display:none;overflow-y:auto;padding:10px}
+.mod{position:fixed;inset:0;background:rgba(2,6,23,.94);z-index:50;display:none;overflow-y:auto;padding:10px}
 .mod.open{display:block}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border:1px solid #334155;padding:5px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #334155;padding:5px;text-align:center}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <strong style="color:#38bdf8">DATABOOK MOA</strong>
-    <div id="hSub" style="font-size:11px;color:#94a3b8">
-      10m • 25m STD • 50m ISSF
-    </div>
-  </div>
-  <button class="wrn" onclick="openCam()">📷 Foto</button>
+  <div><strong style="color:#38bdf8">DATABOOK MOA</strong><div id="hSub" style="font-size:11px;color:#94a3b8">10m - 25m STD - 50m ISSF</div></div>
+  <button class="wrn" onclick="openCam()">Rileva da Foto</button>
 </header>
 <div id="pg-t" class="pg act">
   <div class="card">
@@ -72,56 +48,28 @@ th,td{border:1px solid #334155;padding:5px;text-align:center}
       <button id="d50" onclick="setD(50)">50 m ISSF</button>
     </div>
     <div class="g3" style="margin-bottom:8px">
-      <div><label>Click</label>
-        <select id="cVal" onchange="upd()">
-          <option value="0.25">1/4 MOA</option>
-          <option value="0.125">1/8 MOA</option>
-          <option value="0.5">1/2 MOA</option>
-        </select>
-      </div>
-      <div><label>Punti</label>
-        <button id="bDec" style="width:100%" onclick="togDec()">
-          Interi
-        </button>
-      </div>
-      <div><label>Tocco</label>
-        <button id="bPan" style="width:100%" onclick="togPan()">
-          🎯 Colpo
-        </button>
-      </div>
+      <div><label>Click</label><select id="cVal" onchange="upd()"><option value="0.25">1/4 MOA</option><option value="0.125">1/8 MOA</option><option value="0.5">1/2 MOA</option></select></div>
+      <div><label>Punti</label><button id="bDec" style="width:100%" onclick="togDec()">Interi</button></div>
+      <div><label>Tocco</label><button id="bPan" style="width:100%" onclick="togPan()">Colpo</button></div>
     </div>
     <div class="row" style="justify-content:space-between">
-      <div class="row">
-        <button onclick="zChg(-0.5)">➖</button>
-        <button onclick="zChg(0.5)">➕</button>
-        <button onclick="zRst()">Reset (<span id="zL">1.0x</span>)</button>
-      </div>
-      <div class="row">
-        <button onclick="undo()">↩️</button>
-        <button class="dng" onclick="clr()">🗑️</button>
-      </div>
+      <div class="row"><button onclick="zChg(-0.5)">-</button><button onclick="zChg(0.5)">+</button><button onclick="zRst()">Reset (<span id="zL">1.0x</span>)</button></div>
+      <div class="row"><button onclick="undo()">Annulla</button><button class="dng" onclick="clr()">Azzera</button></div>
     </div>
     <div class="wrap"><canvas id="cv" width="800" height="800"></canvas></div>
     <div class="g4">
-      <div class="st"><div class="sv" id="sTot">0/500</div>
-        <div class="sl">Tot (<span id="sCnt">0</span>/50)</div></div>
-      <div class="st"><div class="sv" id="sX">0</div>
-        <div class="sl">Mouche X</div></div>
-      <div class="st"><div class="sv" id="sGrp">0.00</div>
-        <div class="sl">Rosata MOA</div></div>
-      <div class="st"><div class="sv" id="sClk">0 / 0</div>
-        <div class="sl">Alzo/Der</div></div>
+      <div class="st"><div class="sv" id="sTot">0/500</div><div class="sl">Tot (<span id="sCnt">0</span>/50)</div></div>
+      <div class="st"><div class="sv" id="sX">0</div><div class="sl">Mouche X</div></div>
+      <div class="st"><div class="sv" id="sGrp">0.00</div><div class="sl">Rosata MOA</div></div>
+      <div class="st"><div class="sv" id="sClk">0 / 0</div><div class="sl">Alzo/Der</div></div>
     </div>
-    <div id="mpi" style="font-size:11px;color:#94a3b8;
-      text-align:center;margin-top:6px">
-      Tocca il bersaglio per segnare fino a 50 colpi.
-    </div>
+    <div id="mpi" style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Tocca il bersaglio per segnare fino a 50 colpi.</div>
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <strong style="color:#38bdf8;font-size:13px">50 COLPI (10×5)</strong>
+      <strong style="color:#38bdf8;font-size:13px">50 COLPI (10x5)</strong>
       <div class="row">
-        <button class="ok" onclick="saveS()">💾</button>
+        <button class="ok" onclick="saveS()">Salva</button>
         <button class="pri" onclick="expJ(curS())">JSON</button>
         <button onclick="expC(curS())">CSV</button>
         <button onclick="expP(curS())">PNG</button>
@@ -137,29 +85,15 @@ th,td{border:1px solid #334155;padding:5px;text-align:center}
 <div id="pg-d" class="pg">
   <div class="card"><strong style="color:#38bdf8">CALCOLO MOA</strong>
     <div class="g3" style="margin-top:8px">
-      <div><label>Dist (m)</label>
-        <input type="number" id="cD" value="25" oninput="cTool()"></div>
-      <div><label>Scost (mm)</label>
-        <input type="number" id="cM" value="15" oninput="cTool()"></div>
-      <div><label>Click</label>
-        <select id="cS" onchange="cTool()">
-          <option value="0.25">1/4</option>
-          <option value="0.125">1/8</option>
-          <option value="0.5">1/2</option>
-        </select>
-      </div>
+      <div><label>Dist (m)</label><input type="number" id="cD" value="25" oninput="cTool()"></div>
+      <div><label>Scost (mm)</label><input type="number" id="cM" value="15" oninput="cTool()"></div>
+      <div><label>Click</label><select id="cS" onchange="cTool()"><option value="0.25">1/4</option><option value="0.125">1/8</option><option value="0.5">1/2</option></select></div>
     </div>
     <div id="cOut" style="margin-top:8px;color:#10b981;font-weight:700"></div>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <strong style="color:#38bdf8">TABELLA DOPE</strong>
-      <button class="ok" onclick="svDope()">💾 Salva</button>
-    </div>
-    <table>
-      <thead><tr><th>m</th><th>MOA</th><th>Clk</th><th>Der</th><th>Note</th></tr></thead>
-      <tbody id="dBody"></tbody>
-    </table>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><strong style="color:#38bdf8">TABELLA DOPE</strong><button class="ok" onclick="svDope()">Salva</button></div>
+    <table><thead><tr><th>m</th><th>MOA</th><th>Clk</th><th>Der</th><th>Note</th></tr></thead><tbody id="dBody"></tbody></table>
   </div>
 </div>
 <div id="pg-p" class="pg">
@@ -172,15 +106,10 @@ th,td{border:1px solid #334155;padding:5px;text-align:center}
     </div>
     <div class="row" style="justify-content:space-between;margin-top:10px">
       <span>Colpi: <strong id="rCnt" style="color:#38bdf8">0</strong></span>
-      <div class="row">
-        <button onclick="addR(50)">+50</button>
-        <button class="wrn" onclick="rstCln()">🧹 Pulizia</button>
-      </div>
+      <div class="row"><button onclick="addR(50)">+50</button><button class="wrn" onclick="rstCln()">Pulizia</button></div>
     </div>
     <div id="clnL" style="font-size:11px;color:#94a3b8;margin-top:4px"></div>
-    <button class="ok" style="width:100%;margin-top:10px" onclick="svProf()">
-      💾 Salva Profilo
-    </button>
+    <button class="ok" style="width:100%;margin-top:10px" onclick="svProf()">Salva Profilo</button>
   </div>
 </div>
 <div id="pg-a" class="pg">
@@ -190,53 +119,43 @@ th,td{border:1px solid #334155;padding:5px;text-align:center}
       <div class="row">
         <button class="pri" onclick="expAll()">Backup</button>
         <button onclick="document.getElementById('impF').click()">Importa</button>
-        <input type="file" id="impF" accept=".json" style="display:none"
-          onchange="impAll(event)">
+        <input type="file" id="impF" accept=".json" style="display:none" onchange="impAll(event)">
       </div>
     </div>
     <div id="aList"></div>
   </div>
 </div>
 <div id="camMod" class="mod"><div class="card">
-  <div class="row" style="justify-content:space-between;margin-bottom:8px">
-    <strong style="color:#f59e0b">📷 RILEVA DA FOTO</strong>
-    <button class="dng" onclick="closeCam()">✕</button>
-  </div>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><strong style="color:#f59e0b">RILEVA DA FOTO</strong><button class="dng" onclick="closeCam()">X</button></div>
   <input type="file" accept="image/*" onchange="ldPic(event)">
   <div id="camCtl" style="display:none;margin-top:8px">
     <div class="g3">
-      <div><label>Centro X</label>
-        <input type="range" id="rx" min="10" max="90" value="50" oninput="drPic()"></div>
-      <div><label>Centro Y</label>
-        <input type="range" id="ry" min="10" max="90" value="50" oninput="drPic()"></div>
-      <div><label>Raggio Nero</label>
-        <input type="range" id="rr" min="10" max="48" value="32" oninput="drPic()"></div>
+      <div><label>Centro X</label><input type="range" id="rx" min="10" max="90" value="50" oninput="drPic()"></div>
+      <div><label>Centro Y</label><input type="range" id="ry" min="10" max="90" value="50" oninput="drPic()"></div>
+      <div><label>Raggio Nero</label><input type="range" id="rr" min="10" max="48" value="32" oninput="drPic()"></div>
     </div>
     <div class="g2" style="margin:6px 0">
-      <div><label>Sensibilità</label>
-        <input type="range" id="rth" min="20" max="180" value="85"></div>
-      <button class="wrn" onclick="detPic()">🔍 Rileva Fori</button>
+      <div><label>Sensibilita</label><input type="range" id="rth" min="20" max="180" value="85"></div>
+      <button class="wrn" onclick="detPic()">Rileva Fori</button>
     </div>
-    <div class="wrap" style="max-width:360px">
-      <canvas id="pcv" width="600" height="600"></canvas>
-    </div>
+    <div class="wrap" style="max-width:360px"><canvas id="pcv" width="600" height="600"></canvas></div>
     <div class="row" style="justify-content:space-between">
       <span>Punti: <strong id="pCnt">0</strong></span>
-      <div class="row">
-        <button onclick="pH=[];drPic()">Pulisci</button>
-        <button class="ok" onclick="appPic()">✅ Importa</button>
-      </div>
+      <div class="row"><button onclick="pH=[];drPic()">Pulisci</button><button class="ok" onclick="appPic()">Importa</button></div>
     </div>
   </div>
 </div></div>
 <div id="vMod" class="mod"><div class="card">
-  <div class="row" style="justify-content:space-between;margin-bottom:6px">
-    <strong id="vTit" style="color:#38bdf8">Anteprima</strong>
-    <button class="dng" onclick="document.getElementById('vMod').classList.remove('open')">✕</button>
-  </div>
-  <div class="wrap" style="max-width:360px">
-    <canvas id="vcv" width="600" height="600"></canvas>
-  </div>
+  <div class="row" style="justify-content:space-between;margin-bottom:6px"><strong id="vTit" style="color:#38bdf8">Anteprima</strong><button class="dng" onclick="document.getElementById('vMod').classList.remove('open')">X</button></div>
+  <div class="wrap" style="max-width:360px"><canvas id="vcv" width="600" height="600"></canvas></div>
   <div id="vInf" style="font-size:12px;margin:6px 0"></div>
 </div></div>
 <nav class="nav">
+  <button id="nt" class="act" onclick="tab('t')">Bersaglio</button>
+  <button id="nd" onclick="tab('d')">DOPE</button>
+  <button id="np" onclick="tab('p')">Profilo</button>
+  <button id="na" onclick="tab('a')">Archivio</button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
